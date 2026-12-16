@@ -25,12 +25,17 @@ public class MainTest {
         check(")()())", 4);
         check("", 0);
         check("()(())", 6);
+        check("()())((", 4);       // Too little input remains after a reset.
+        check("()()((()", 4);      // The tail has too few closing parentheses.
+        check("()(()())", 8);      // Adjacent balanced groups belong together.
+        check("()((())()", 6);     // A longer answer is hidden in the tail.
+        check("((" + "()".repeat(14999), 29998);
         check("()".repeat(15000), 30000);
         check("(".repeat(15000) + ")".repeat(15000), 30000);
         check("(".repeat(30000), 0);
         check(")".repeat(30000), 0);
 
-        for (int n = 0; n <= 14; n++) {
+        for (int n = 0; n <= 16; n++) {
             for (int mask = 0; mask < (1 << n); mask++) {
                 StringBuilder input = new StringBuilder();
                 for (int i = 0; i < n; i++) {

@@ -18,12 +18,20 @@ java -cp out MainTest
 
 The program reads one line without quotes. The example prints `4`.
 
-## Why two scans work
+## How it works
 
-Scan from left to right, counting opening and closing parentheses. Whenever closing parentheses outnumber opening ones, reset both counts. That unmatched closing parenthesis breaks the string into separate candidates. Whenever the counts match, the segment since the last reset is balanced, so record its length if it beats the current best.
+The forward scan adds one for each `(` and subtracts one for each `)`. A negative balance means that a closing parenthesis has no match. No valid substring can cross it, so the next candidate starts just after it. Each time the balance returns to zero, the whole candidate is valid.
 
-Extra opening parentheses can hide a valid substring. For example, the counts never match when scanning `(()` from the left. Scanning from the right with the reset rule reversed finds the final `()`. Together the two scans cover both kinds of unmatched parentheses.
+The scan also remembers where the last balanced segment ended. Any remaining tail starts with an unmatched opening parenthesis. In `()(()())(`, the first eight characters are already balanced. In `(()`, the first opening parenthesis hides a valid pair, which a reverse scan finds.
 
-The solution takes **O(n) time** and **O(1) auxiliary space**.
+### Avoiding unnecessary work
 
-The tests include the examples, inputs at the 30,000-character limit, and every parentheses string through length 14 checked against a brute-force implementation.
+- After a reset, stop if the remaining characters cannot beat the longest match.
+- Subtract the excess opening parentheses from the tail length. This gives twice the number of available closing parentheses, an upper bound on any valid match in the tail.
+- If that bound beats the current best, scan backward only inside the tail, skipping its first unmatched opening parenthesis. The same balance rule applies with the roles of the parentheses reversed.
+
+The algorithm takes **O(n) time** and **O(1) auxiliary space**. It uses indices into the input string and allocates no substrings or stacks. A balanced input needs one scan. Some inputs still need nearly two.
+
+## Tests
+
+`MainTest.java` covers the examples, early exits, nested and adjacent pairs, and the 30,000-character limit. It also compares the solution with a brute-force reference for all 131,071 strings of length 0 through 16.

@@ -4,31 +4,41 @@ import java.io.InputStreamReader;
 
 public class Main {
     public static int longestValidParentheses(String s) {
-        int best = 0;
-        int open = 0, close = 0;
+        int n = s.length();
+        int best = 0, start = 0, balance = 0, suffix = 0;
 
-        for (int i = 0; i < s.length(); i++) {
-            if (s.charAt(i) == '(') open++;
-            else close++;
-
-            if (close > open) {
-                // No valid substring can cross this unmatched closing parenthesis.
-                open = close = 0;
-            } else if (open == close) {
-                best = Math.max(best, open + close);
+        for (int i = 0; i < n; i++) {
+            balance += s.charAt(i) == '(' ? 1 : -1;
+            if (balance == 0) {
+                best = Math.max(best, i + 1 - start);
+                suffix = i + 1;
+            } else if (balance < 0) {
+                // No valid substring can cross an unmatched closing parenthesis.
+                start = suffix = i + 1;
+                if (n - start <= best) return best;
+                balance = 0;
             }
         }
 
-        // The forward scan can miss a valid suffix after extra opens, as in "(()".
-        open = close = 0;
-        for (int i = s.length() - 1; i >= 0; i--) {
-            if (s.charAt(i) == '(') open++;
-            else close++;
+        // Only the tail after the last balanced boundary can improve the result.
+        // Its unmatched opens cannot contribute to any balanced substring.
+        if (n - suffix - balance <= best) return best;
 
-            if (open > close) {
-                open = close = 0;
-            } else if (open == close) {
-                best = Math.max(best, open + close);
+        // The tail starts with an unmatched '(', so skip that character too.
+        return scanBackward(s, suffix + 1, best);
+    }
+
+    private static int scanBackward(String s, int start, int best) {
+        int end = s.length();
+        int balance = 0;
+        for (int i = end - 1; i >= start; i--) {
+            balance += s.charAt(i) == ')' ? 1 : -1;
+            if (balance == 0) {
+                best = Math.max(best, end - i);
+            } else if (balance < 0) {
+                end = i;
+                if (end - start <= best) break;
+                balance = 0;
             }
         }
         return best;
